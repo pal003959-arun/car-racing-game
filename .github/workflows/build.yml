@@ -33,16 +33,16 @@ jobs:
             cp debug.keystore .android/debug.keystore
             echo "Purani chaabi mil gayi, wahi use hogi"
           fi
-          sudo chmod -R 777 .android .buildozer-home .buildozer
+          sudo chmod -R 777 .android .buildozer-home .buildozer .
+          code=0
           docker run --rm \
-            --user "$(id -u):$(id -g)" \
-            -e HOME=/tmp/home \
+            --user 1000:1000 \
+            -e HOME=/home/user \
             -v "$PWD":/home/user/hostcwd \
-            -v "$PWD/.android":/tmp/home/.android \
-            -v "$PWD/.buildozer-home":/tmp/home/.buildozer \
+            -v "$PWD/.android":/home/user/.android \
+            -v "$PWD/.buildozer-home":/home/user/.buildozer \
             --entrypoint bash \
             kivy/buildozer:latest -c '
-              mkdir -p $HOME
               cd /home/user/hostcwd
               SDK=$HOME/.buildozer/android/platform/android-sdk
               if [ -x "$SDK/tools/bin/sdkmanager" ]; then
@@ -52,7 +52,9 @@ jobs:
                 yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0"
                 buildozer android debug
               )
-            '
+            ' || code=$?
+          sudo chmod -R 777 .android .buildozer-home .buildozer bin 2>/dev/null || true
+          exit $code
 
       - name: APK upar rakho
         uses: actions/upload-artifact@v4
