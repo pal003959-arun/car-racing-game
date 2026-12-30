@@ -12,7 +12,7 @@ source.include_exts = py,png,jpg,kv,atlas,wav
 
 version = 0.1
 
-requirements = python3==3.11,hostpython3==3.11,kivy==2.3.1,...
+requirements = python3==3.11.9,hostpython3==3.11.9,kivy==2.3.1,...
 
 orientation = portrait
 
