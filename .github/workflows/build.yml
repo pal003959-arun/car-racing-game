@@ -53,7 +53,10 @@ jobs:
             -v "$PWD":/home/user/hostcwd \
             -v "$PWD/.android":/home/user/.android \
             -v "$PWD/.buildozer-home":/home/user/.buildozer \
-            kivy/buildozer:latest android debug || code=$?
+            kivy/buildozer:latest android debug 2>&1 | tee build.log || code=$?
+          echo "========== ASLI GALTI YAHAN DEKHO =========="
+          grep -i -B 3 -A 3 "error:" build.log | tail -n 100 || true
+          echo "========== KHATAM =========="
           sudo chmod -R 777 .android .buildozer-home .buildozer bin 2>/dev/null || true
           exit $code
 
