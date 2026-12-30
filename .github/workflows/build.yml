@@ -18,12 +18,23 @@ jobs:
           path: .android
           key: debug-keystore-car-racing
 
+      - name: Purana saaman lao
+        uses: actions/cache@v4
+        with:
+          path: |
+            .buildozer
+            .buildozer-home
+          key: buildozer-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            buildozer-
+
       - name: APK banao
         run: |
-          mkdir -p .android
+          mkdir -p .android .buildozer-home
           docker run --rm \
             -v "$PWD":/home/user/hostcwd \
             -v "$PWD/.android":/home/user/.android \
+            -v "$PWD/.buildozer-home":/home/user/.buildozer \
             kivy/buildozer:latest android debug
 
       - name: APK upar rakho
