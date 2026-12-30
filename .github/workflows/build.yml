@@ -24,9 +24,7 @@ jobs:
           path: |
             .buildozer
             .buildozer-home
-          key: buildozer-${{ hashFiles('buildozer.spec') }}
-          restore-keys: |
-            buildozer-
+          key: buildozer-v2-${{ hashFiles('buildozer.spec') }}
 
       - name: APK banao
         run: |
