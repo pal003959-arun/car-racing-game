@@ -24,7 +24,7 @@ jobs:
           path: |
             .buildozer
             .buildozer-home
-          key: buildozer-v3-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v4-${{ hashFiles('buildozer.spec') }}
 
       - name: APK banao
         run: |
@@ -33,27 +33,21 @@ jobs:
             cp debug.keystore .android/debug.keystore
             echo "Purani chaabi mil gayi, wahi use hogi"
           fi
+          SDKDIR=.buildozer-home/android/platform/android-sdk
+          mkdir -p "$SDKDIR/build-tools" "$SDKDIR/licenses"
+          if [ ! -e "$SDKDIR/build-tools/35.0.0/aidl" ]; then
+            BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+            echo "Build-tools $BT rakh raha hu"
+            cp -r "$ANDROID_HOME/build-tools/$BT" "$SDKDIR/build-tools/35.0.0"
+          fi
+          cp -r "$ANDROID_HOME/licenses/." "$SDKDIR/licenses/" 2>/dev/null || true
           sudo chmod -R 777 .android .buildozer-home .buildozer .
           code=0
           docker run --rm \
-            --user 1000:1000 \
-            -e HOME=/home/user \
             -v "$PWD":/home/user/hostcwd \
             -v "$PWD/.android":/home/user/.android \
             -v "$PWD/.buildozer-home":/home/user/.buildozer \
-            --entrypoint bash \
-            kivy/buildozer:latest -c '
-              cd /home/user/hostcwd
-              python3 -m pip install appdirs "colorama>=0.3.3" jinja2 "sh>=2,<3.0" meson ninja build toml packaging setuptools "wheel~=0.43.0"
-              SDK=$HOME/.buildozer/android/platform/android-sdk
-              if [ -x "$SDK/tools/bin/sdkmanager" ]; then
-                yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0" || true
-              fi
-              buildozer android debug || (
-                yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0"
-                buildozer android debug
-              )
-            ' || code=$?
+            kivy/buildozer:latest android debug || code=$?
           sudo chmod -R 777 .android .buildozer-home .buildozer bin 2>/dev/null || true
           exit $code
 
