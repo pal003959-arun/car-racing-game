@@ -36,12 +36,13 @@ jobs:
           sudo chmod -R 777 .android .buildozer-home .buildozer
           docker run --rm \
             --user "$(id -u):$(id -g)" \
-            -e HOME=/home/user \
+            -e HOME=/tmp/home \
             -v "$PWD":/home/user/hostcwd \
-            -v "$PWD/.android":/home/user/.android \
-            -v "$PWD/.buildozer-home":/home/user/.buildozer \
+            -v "$PWD/.android":/tmp/home/.android \
+            -v "$PWD/.buildozer-home":/tmp/home/.buildozer \
             --entrypoint bash \
             kivy/buildozer:latest -c '
+              mkdir -p $HOME
               cd /home/user/hostcwd
               SDK=$HOME/.buildozer/android/platform/android-sdk
               if [ -x "$SDK/tools/bin/sdkmanager" ]; then
