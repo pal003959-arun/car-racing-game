@@ -30,6 +30,8 @@ jobs:
         run: |
           mkdir -p .android .buildozer-home
           docker run --rm \
+            --user user \
+            -e HOME=/home/user \
             -v "$PWD":/home/user/hostcwd \
             -v "$PWD/.android":/home/user/.android \
             -v "$PWD/.buildozer-home":/home/user/.buildozer \
