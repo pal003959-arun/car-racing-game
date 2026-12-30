@@ -24,7 +24,7 @@ jobs:
           path: |
             .buildozer
             .buildozer-home
-          key: buildozer-v4-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v5-${{ hashFiles('buildozer.spec') }}
 
       - name: APK banao
         run: |
@@ -34,11 +34,17 @@ jobs:
             echo "Purani chaabi mil gayi, wahi use hogi"
           fi
           SDKDIR=.buildozer-home/android/platform/android-sdk
-          mkdir -p "$SDKDIR/build-tools" "$SDKDIR/licenses"
+          mkdir -p "$SDKDIR/build-tools" "$SDKDIR/licenses" "$SDKDIR/tools"
           if [ ! -e "$SDKDIR/build-tools/35.0.0/aidl" ]; then
             BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
             echo "Build-tools $BT rakh raha hu"
             cp -r "$ANDROID_HOME/build-tools/$BT" "$SDKDIR/build-tools/35.0.0"
+          fi
+          if [ ! -e "$SDKDIR/tools/bin/sdkmanager" ]; then
+            cp -r "$ANDROID_HOME/cmdline-tools/latest/." "$SDKDIR/tools/"
+          fi
+          if [ ! -e "$SDKDIR/platform-tools/adb" ]; then
+            cp -r "$ANDROID_HOME/platform-tools" "$SDKDIR/platform-tools"
           fi
           cp -r "$ANDROID_HOME/licenses/." "$SDKDIR/licenses/" 2>/dev/null || true
           sudo chmod -R 777 .android .buildozer-home .buildozer .
