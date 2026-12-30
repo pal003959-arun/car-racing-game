@@ -4,12 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
-name: Build APK
-
-on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
 
 jobs:
   build:
@@ -41,64 +35,6 @@ jobs:
           fi
           docker run --rm \
             --user 1000:1000 \
-            -e HOME=/home/user \
-            -v "$PWD":/home/user/hostcwd \
-            -v "$PWD/.android":/home/user/.android \
-            -v "$PWD/.buildozer-home":/home/user/.buildozer \
-            --entrypoint bash \
-            kivy/buildozer:latest -c '
-              cd /home/user/hostcwd
-              SDK=$HOME/.buildozer/android/platform/android-sdk
-              if [ -x "$SDK/tools/bin/sdkmanager" ]; then
-                yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0" || true
-              fi
-              buildozer android debug || (
-                yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0"
-                buildozer android debug
-              )
-            '
-
-      - name: APK upar rakho
-        uses: actions/upload-artifact@v4
-        with:
-          name: car-racing-apk
-          path: bin/*.apk
-
-      - name: Chaabi ki copy bhi rakho
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-keystore-backup
-          path: .android/debug.keystore
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Code lao
-        uses: actions/checkout@v4
-
-      - name: Purani chaabi lao
-        uses: actions/cache@v4
-        with:
-          path: .android
-          key: debug-keystore-car-racing
-
-      - name: Purana saaman lao
-        uses: actions/cache@v4
-        with:
-          path: |
-            .buildozer
-            .buildozer-home
-          key: buildozer-v2-${{ hashFiles('buildozer.spec') }}
-
-      - name: APK banao
-        run: |
-          mkdir -p .android .buildozer-home
-          if [ -f debug.keystore ]; then
-            cp debug.keystore .android/debug.keystore
-            echo "Purani chaabi mil gayi, wahi use hogi"
-          fi
-          docker run --rm \
-            --user user \
             -e HOME=/home/user \
             -v "$PWD":/home/user/hostcwd \
             -v "$PWD/.android":/home/user/.android \
