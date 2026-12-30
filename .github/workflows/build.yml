@@ -44,6 +44,7 @@ jobs:
             --entrypoint bash \
             kivy/buildozer:latest -c '
               cd /home/user/hostcwd
+              python3 -m pip install appdirs "colorama>=0.3.3" jinja2 "sh>=2,<3.0" meson ninja build toml packaging setuptools "wheel~=0.43.0"
               SDK=$HOME/.buildozer/android/platform/android-sdk
               if [ -x "$SDK/tools/bin/sdkmanager" ]; then
                 yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0" || true
