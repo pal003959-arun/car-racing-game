@@ -33,7 +33,18 @@ jobs:
             -v "$PWD":/home/user/hostcwd \
             -v "$PWD/.android":/home/user/.android \
             -v "$PWD/.buildozer-home":/home/user/.buildozer \
-            kivy/buildozer:latest android debug
+            --entrypoint bash \
+            kivy/buildozer:latest -c '
+              cd /home/user/hostcwd
+              SDK=$HOME/.buildozer/android/platform/android-sdk
+              if [ -x "$SDK/tools/bin/sdkmanager" ]; then
+                yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0" || true
+              fi
+              buildozer android debug || (
+                yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0"
+                buildozer android debug
+              )
+            '
 
       - name: APK upar rakho
         uses: actions/upload-artifact@v4
