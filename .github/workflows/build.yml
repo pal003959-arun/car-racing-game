@@ -1,3 +1,31 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code lao
+        uses: actions/checkout@v4
+
+      - name: Purani chaabi lao
+        uses: actions/cache@v4
+        with:
+          path: .android
+          key: debug-keystore-car-racing
+
+      - name: Purana saaman lao
+        uses: actions/cache@v4
+        with:
+          path: |
+            .buildozer
+            .buildozer-home
+          key: buildozer-v2-${{ hashFiles('buildozer.spec') }}
+
       - name: APK banao
         run: |
           mkdir -p .android .buildozer-home
@@ -23,3 +51,15 @@
                 buildozer android debug
               )
             '
+
+      - name: APK upar rakho
+        uses: actions/upload-artifact@v4
+        with:
+          name: car-racing-apk
+          path: bin/*.apk
+
+      - name: Chaabi ki copy bhi rakho
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-keystore-backup
+          path: .android/debug.keystore
