@@ -16,7 +16,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .android
-          key: debug-keystore-car-racing
+          key: debug-keystore-car-racing-v2
 
       - name: Purana saaman lao
         uses: actions/cache@v4
@@ -24,17 +24,18 @@ jobs:
           path: |
             .buildozer
             .buildozer-home
-          key: buildozer-v2-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v3-${{ hashFiles('buildozer.spec') }}
 
       - name: APK banao
         run: |
-          mkdir -p .android .buildozer-home
+          mkdir -p .android .buildozer-home .buildozer
           if [ -f debug.keystore ]; then
             cp debug.keystore .android/debug.keystore
             echo "Purani chaabi mil gayi, wahi use hogi"
           fi
+          sudo chmod -R 777 .android .buildozer-home .buildozer
           docker run --rm \
-            --user 1000:1000 \
+            --user "$(id -u):$(id -g)" \
             -e HOME=/home/user \
             -v "$PWD":/home/user/hostcwd \
             -v "$PWD/.android":/home/user/.android \
