@@ -24,7 +24,7 @@ jobs:
           path: |
             .buildozer
             .buildozer-home
-          key: buildozer-v6-fixed
+          key: buildozer-v7-fixed
 
       - name: APK banao
         run: |
