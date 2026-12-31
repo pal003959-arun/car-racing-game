@@ -20,40 +20,42 @@ import struct
 LANE = [95, 165, 235, 305]
 
 def safed_hatao(path):
+    # Photo ke bahari safed hisse ko gayab karo, kinaro se andar tak
+    from kivy.graphics.texture import Texture
     try:
-        from PIL import Image as PILImage
+        img = CoreImage(path).image
+        w, h = img.width, img.height
+        data = bytearray(img.data)
+        if img.fmt == "rgb":
+            naya = bytearray(w * h * 4)
+            for i in range(w * h):
+                naya[i*4:i*4+3] = data[i*3:i*3+3]
+                naya[i*4+3] = 255
+            data = naya
+        dekha = bytearray(w * h)
+        stack = []
+        for x in range(w):
+            stack.append((x, 0)); stack.append((x, h - 1))
+        for y in range(h):
+            stack.append((0, y)); stack.append((w - 1, y))
+        while stack:
+            x, y = stack.pop()
+            if x < 0 or y < 0 or x >= w or y >= h:
+                continue
+            i = y * w + x
+            if dekha[i]:
+                continue
+            dekha[i] = 1
+            j = i * 4
+            if data[j] > 235 and data[j+1] > 235 and data[j+2] > 235:
+                data[j+3] = 0
+                stack += [(x+1, y), (x-1, y), (x, y+1), (x, y-1)]
+        tex = Texture.create(size=(w, h), colorfmt="rgba")
+        tex.blit_buffer(bytes(data), colorfmt="rgba", bufferfmt="ubyte")
+        tex.flip_vertical()
+        return tex
     except Exception:
-        return path
-    bahar = os.path.join(os.path.expanduser("~"),
-                         os.path.basename(path) + ".png")
-    if os.path.exists(bahar):
-        return bahar
-    try:
-        im = PILImage.open(path).convert("RGBA")
-    except Exception:
-        return path
-    w, h = im.size
-    px = im.load()
-    dekha = bytearray(w * h)
-    stack = []
-    for x in range(w):
-        stack.append((x, 0)); stack.append((x, h - 1))
-    for y in range(h):
-        stack.append((0, y)); stack.append((w - 1, y))
-    while stack:
-        x, y = stack.pop()
-        if x < 0 or y < 0 or x >= w or y >= h:
-            continue
-        i = y * w + x
-        if dekha[i]:
-            continue
-        dekha[i] = 1
-        r, g, b, a = px[x, y]
-        if r > 235 and g > 235 and b > 235:
-            px[x, y] = (255, 255, 255, 0)
-            stack += [(x+1, y), (x-1, y), (x, y+1), (x, y-1)]
-    im.save(bahar)
-    return bahar
+        return CoreImage(path).texture
 
 class Race(Widget):
     def __init__(self, **kwargs):
@@ -74,7 +76,7 @@ class Race(Widget):
                      "car_yellow.png", "tree.png", "mountain.png"]:
             for file in (naam, naam.replace(".png", ".jpg")):
                 if os.path.exists(file):
-                    self.photo[naam] = CoreImage(safed_hatao(file)).texture
+                    self.photo[naam] = safed_hatao(file)
                     break
         self.engine = self.sound_banao()
         if self.engine:
