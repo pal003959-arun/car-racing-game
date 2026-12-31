@@ -25,26 +25,22 @@ def safed_hatao(path):
     try:
         img = CoreImage(path).image
         w, h = img.width, img.height
-        data = bytearray(img.data)
-        if img.fmt == "rgb":
-            naya = bytearray(w * h * 4)
-            for i in range(w * h):
-                naya[i*4:i*4+3] = data[i*3:i*3+3]
-                naya[i*4+3] = 255
-            data = naya
-        # Photo badi ho to chhoti kar lo, warna phone thak jata hai
-        if w > 160:
-            kadam = w / 160
-            nw, nh = 160, int(h / kadam)
-            chhota = bytearray(nw * nh * 4)
-            for y in range(nh):
-                purana_y = int(y * kadam)
-                for x in range(nw):
-                    purana_x = int(x * kadam)
-                    a = (purana_y * w + purana_x) * 4
-                    b = (y * nw + x) * 4
-                    chhota[b:b+4] = data[a:a+4]
-            w, h, data = nw, nh, chhota
+        rang = 3 if img.fmt == "rgb" else 4
+        purana = img.data
+        # Pehle chhoti karo, badi photo ko haath mat lagao
+        kadam = max(1, w // 160)
+        nw, nh = w // kadam, h // kadam
+        data = bytearray(nw * nh * 4)
+        for y in range(nh):
+            purana_y = y * kadam
+            for x in range(nw):
+                a = (purana_y * w + x * kadam) * rang
+                b = (y * nw + x) * 4
+                data[b] = purana[a]
+                data[b+1] = purana[a+1]
+                data[b+2] = purana[a+2]
+                data[b+3] = purana[a+3] if rang == 4 else 255
+        w, h = nw, nh
         dekha = bytearray(w * h)
         stack = []
         for x in range(w):
