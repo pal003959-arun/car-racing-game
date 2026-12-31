@@ -20,51 +20,7 @@ import struct
 LANE = [95, 165, 235, 305]
 
 def safed_hatao(path):
-    # Photo ke bahari safed hisse ko gayab karo, kinaro se andar tak
-    from kivy.graphics.texture import Texture
-    try:
-        img = CoreImage(path).image
-        w, h = img.width, img.height
-        rang = 3 if img.fmt == "rgb" else 4
-        purana = img.data
-        # Pehle chhoti karo, badi photo ko haath mat lagao
-        kadam = max(1, w // 160)
-        nw, nh = w // kadam, h // kadam
-        data = bytearray(nw * nh * 4)
-        for y in range(nh):
-            purana_y = y * kadam
-            for x in range(nw):
-                a = (purana_y * w + x * kadam) * rang
-                b = (y * nw + x) * 4
-                data[b] = purana[a]
-                data[b+1] = purana[a+1]
-                data[b+2] = purana[a+2]
-                data[b+3] = purana[a+3] if rang == 4 else 255
-        w, h = nw, nh
-        dekha = bytearray(w * h)
-        stack = []
-        for x in range(w):
-            stack.append((x, 0)); stack.append((x, h - 1))
-        for y in range(h):
-            stack.append((0, y)); stack.append((w - 1, y))
-        while stack:
-            x, y = stack.pop()
-            if x < 0 or y < 0 or x >= w or y >= h:
-                continue
-            i = y * w + x
-            if dekha[i]:
-                continue
-            dekha[i] = 1
-            j = i * 4
-            if data[j] > 235 and data[j+1] > 235 and data[j+2] > 235:
-                data[j+3] = 0
-                stack += [(x+1, y), (x-1, y), (x, y+1), (x, y-1)]
-        tex = Texture.create(size=(w, h), colorfmt="rgba")
-        tex.blit_buffer(bytes(data), colorfmt="rgba", bufferfmt="ubyte")
-        tex.flip_vertical()
-        return tex
-    except Exception:
-        return CoreImage(path).texture
+    return CoreImage(path).texture
 
 class Race(Widget):
     def __init__(self, **kwargs):
@@ -94,21 +50,7 @@ class Race(Widget):
         self.naya_game()
 
     def sound_banao(self):
-        path = os.path.join(os.path.expanduser("~"), "engine.wav")
-        if not os.path.exists(path):
-            rate = 22050
-            f = wave.open(path, "w")
-            f.setnchannels(1)
-            f.setsampwidth(2)
-            f.setframerate(rate)
-            for i in range(rate * 2):
-                t = i / rate
-                awaaz = (math.sin(2 * math.pi * 80 * t) * 0.6 +
-                         math.sin(2 * math.pi * 160 * t) * 0.3 +
-                         math.sin(2 * math.pi * 240 * t) * 0.15)
-                f.writeframes(struct.pack("<h", int(awaaz * 12000)))
-            f.close()
-        return SoundLoader.load(path)
+        return None
 
     def counting_shuru(self):
         self.ginti = 3
