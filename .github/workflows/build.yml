@@ -24,7 +24,7 @@ jobs:
           path: |
             .buildozer
             .buildozer-home
-          key: buildozer-v5-fixed
+          key: buildozer-v6-fixed
 
       - name: APK banao
         run: |
@@ -48,14 +48,14 @@ jobs:
           fi
           cp -r "$ANDROID_HOME/licenses/." "$SDKDIR/licenses/" 2>/dev/null || true
           sudo chmod -R 777 .android .buildozer-home .buildozer .
-          code=0
           docker run --rm \
             -v "$PWD":/home/user/hostcwd \
             -v "$PWD/.android":/home/user/.android \
             -v "$PWD/.buildozer-home":/home/user/.buildozer \
-            kivy/buildozer:latest android debug 2>&1 | tee build.log || code=$?
+            kivy/buildozer:latest android debug 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
           echo "========== ASLI GALTI YAHAN DEKHO =========="
-          grep -i -B 3 -A 3 "error:" build.log | tail -n 100 || true
+          grep -i -B 3 -A 3 -E "error|traceback|failed" build.log | tail -n 100 || true
           echo "========== KHATAM =========="
           sudo chmod -R 777 .android .buildozer-home .buildozer bin 2>/dev/null || true
           exit $code
