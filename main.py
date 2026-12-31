@@ -29,10 +29,13 @@ class Race(Widget):
         self.speed_label = None
         self.end_box = None
         self.naam = ""
-        naam_file = os.path.join(os.path.expanduser("~"), "naam.txt")
-        if os.path.exists(naam_file):
-            with open(naam_file) as f:
-                self.naam = f.read().strip()
+        try:
+            naam_file = os.path.join(os.path.expanduser("~"), "naam.txt")
+            if os.path.exists(naam_file):
+                with open(naam_file) as f:
+                    self.naam = f.read().strip()
+        except Exception:
+            pass
         self.naam_baki = True
         self.ginti = -1
         self.ginti_samay = 0
@@ -500,9 +503,12 @@ class RaceApp(App):
                            bold=True, size_hint=(1, None), height=dp(55))
         def naam_diya(btn):
             game.naam = naam_input.text.strip() or "Player"
-            naam_file = os.path.join(os.path.expanduser("~"), "naam.txt")
-            with open(naam_file, "w") as f:
-                f.write(game.naam)
+            try:
+                naam_file = os.path.join(os.path.expanduser("~"), "naam.txt")
+                with open(naam_file, "w") as f:
+                    f.write(game.naam)
+            except Exception:
+                pass
             game.naam_baki = False
             layout.remove_widget(naam_box)
             game.counting_shuru()
