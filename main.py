@@ -71,15 +71,15 @@ class Race(Widget):
         self.takkar = 0
         self.takkar_ruk = 0
         self.dushman = [
-            {"x": LANE[0], "doori": 0, "speed": 8.35, "rang": (0, 0.4, 1),
+            {"x": LANE[0], "doori": 0, "speed": 9.0, "rang": (0, 0.4, 1),
              "photo": "car_blue.png", "naam": "Neeli gaadi",
              "crash": False, "crash_samay": 0, "bacha": 0,
              "dheema": 0, "khatm": False},
-            {"x": LANE[2], "doori": 30, "speed": 8.6, "rang": (0, 0.8, 0),
+            {"x": LANE[2], "doori": 30, "speed": 9.1, "rang": (0, 0.8, 0),
              "photo": "car_green.png", "naam": "Hari gaadi",
              "crash": False, "crash_samay": 0, "bacha": 0,
              "dheema": 0, "khatm": False},
-            {"x": LANE[3], "doori": 0, "speed": 8.85, "rang": (1, 0.85, 0),
+            {"x": LANE[3], "doori": 0, "speed": 9.2, "rang": (1, 0.85, 0),
              "photo": "car_yellow.png", "naam": "Peeli gaadi",
              "crash": False, "crash_samay": 0, "bacha": 0,
              "dheema": 0, "khatm": False},
@@ -172,7 +172,7 @@ class Race(Widget):
                 farak = self.meri_doori - car["doori"]
                 zor = 0
                 if farak > 500:
-                    zor = 1.0
+                    zor = 1.5
                 elif farak < -500:
                     zor = -0.7
                 raftaar = car["speed"] + zor + random.uniform(-0.25, 0.25)
@@ -212,15 +212,6 @@ class Race(Widget):
                     c["gira"] = True
                     self.meri_speed *= 0.45
                     self.takkar = 60
-                    continue
-                for car in self.dushman:
-                    if car["khatm"] or car["crash"]:
-                        continue
-                    if abs(c["doori"] - car["doori"]) < 30 \
-                            and abs(c["x"] - car["x"]) < 30:
-                        c["gira"] = True
-                        car["dheema"] = 90
-                        break
             for p in self.power:
                 if not p["liya"] and not self.mera_khatm \
                         and abs(p["doori"] - self.meri_doori) < 25 \
