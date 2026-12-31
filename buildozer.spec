@@ -10,7 +10,7 @@ source.dir = .
 
 source.include_exts = py,png,jpg,kv,atlas,wav
 
-version = 0.1
+version = 0.2
 
 requirements = python3,kivy==2.3.0
 
