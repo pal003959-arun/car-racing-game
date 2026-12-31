@@ -12,7 +12,7 @@ source.include_exts = py,png,jpg,kv,atlas,wav
 
 version = 0.1
 
-requirements = python3==3.11.9,hostpython3==3.11.9,kivy==2.3.1,...
+requirements = python3,kivy==2.3.0
 
 orientation = portrait
 
@@ -26,7 +26,7 @@ android.ndk = 25b
 
 android.accept_sdk_license = True
 
-p4a.branch = master
+p4a.branch = v2024.01.21
 
 [buildozer]
 
