@@ -55,6 +55,7 @@ jobs:
           cp -r "$ANDROID_HOME/licenses/." "$SDKDIR/licenses/" 2>/dev/null || true
           sudo chmod -R 777 .android .buildozer-home .buildozer .
           docker run --rm \
+            -e CMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -v "$PWD":/home/user/hostcwd \
             -v "$PWD/.android":/home/user/.android \
             -v "$PWD/.buildozer-home":/home/user/.buildozer \
