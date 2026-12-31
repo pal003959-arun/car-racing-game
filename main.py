@@ -10,11 +10,15 @@ from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.metrics import dp
 from kivy.core.audio import SoundLoader
+from kivy.core.image import Image as CoreImage
 import random
 import os
 import math
 import wave
 import struct
+
+# Chaar lane ke beech wale number
+LANE = [95, 165, 235, 305]
 
 class Race(Widget):
     def __init__(self, **kwargs):
@@ -25,6 +29,11 @@ class Race(Widget):
         self.naam_baki = True
         self.ginti = -1
         self.ginti_samay = 0
+        # Gaadiyon ki photo load karo, na mile to bani hui gaadi chalegi
+        self.photo = {}
+        for naam in ["car.png", "car_blue.png", "car_green.png", "car_yellow.png"]:
+            if os.path.exists(naam):
+                self.photo[naam] = CoreImage(naam).texture
         self.engine = self.sound_banao()
         if self.engine:
             self.engine.loop = True
@@ -53,30 +62,32 @@ class Race(Widget):
         self.ginti_samay = 0
 
     def naya_game(self):
-        self.meri_x = 200
+        self.meri_x = LANE[1]
         self.meri_doori = 0
         self.meri_speed = 0
         self.boost = 0
         self.khatm = False
-        self.ending = 5000
+        # Race lambi: pehle 5000 thi, ab 95000, lagbhag 3-4 minute
+        self.ending = 95000
         self.takkar = 0
         self.takkar_ruk = 0
 
+        # Dushman tez kar diye, pehle 7.2-8.3 the
         self.dushman = [
-            {"x": 130, "doori": 0, "speed": 7.2, "rang": (0, 0.4, 1),
-             "crash": False, "crash_samay": 0, "bacha": 0},
-            {"x": 200, "doori": 20, "speed": 7.8, "rang": (0, 0.8, 0),
-             "crash": False, "crash_samay": 0, "bacha": 0},
-            {"x": 270, "doori": 0, "speed": 8.3, "rang": (1, 0.6, 0),
-             "crash": False, "crash_samay": 0, "bacha": 0},
+            {"x": LANE[0], "doori": 0, "speed": 8.05, "rang": (0, 0.4, 1),
+             "photo": "car_blue.png", "crash": False, "crash_samay": 0, "bacha": 0},
+            {"x": LANE[2], "doori": 30, "speed": 8.3, "rang": (0, 0.8, 0),
+             "photo": "car_green.png", "crash": False, "crash_samay": 0, "bacha": 0},
+            {"x": LANE[3], "doori": 0, "speed": 8.55, "rang": (1, 0.85, 0),
+             "photo": "car_yellow.png", "crash": False, "crash_samay": 0, "bacha": 0},
         ]
 
         self.power = []
-        d = 400
+        d = 3000
         while d < self.ending:
-            self.power.append({"x": random.choice([130, 200, 270]),
+            self.power.append({"x": random.choice(LANE),
                                "doori": d, "liya": False})
-            d += 400
+            d += 3000
 
     def on_touch_down(self, touch):
         if self.naam_baki or self.ginti >= 0:
@@ -86,9 +97,9 @@ class Race(Widget):
             self.counting_shuru()
             return True
         if touch.x < Window.width / 2:
-            self.meri_x = max(115, self.meri_x - 70)
+            self.meri_x = max(LANE[0], self.meri_x - 70)
         else:
-            self.meri_x = min(285, self.meri_x + 70)
+            self.meri_x = min(LANE[3], self.meri_x + 70)
         return True
 
     def position(self):
@@ -138,14 +149,22 @@ class Race(Widget):
                         car["crash"] = False
                         car["bacha"] = 120
                     continue
-                car["doori"] += car["speed"] + random.uniform(-0.4, 0.4)
-                if random.random() < 0.01:
-                    car["x"] = random.choice([130, 200, 270])
+                # Takkar wala hisaab: peeche ho to zor lagao,
+                # bahut aage ho to thoda dheere, taaki race bani rahe
+                farak = self.meri_doori - car["doori"]
+                zor = 0
+                if farak > 500:
+                    zor = 0.7
+                elif farak < -500:
+                    zor = -0.5
+                car["doori"] += car["speed"] + zor + random.uniform(-0.25, 0.25)
+                if random.random() < 0.008:
+                    car["x"] = random.choice(LANE)
 
             for car in self.dushman:
                 if car["crash"] or car["bacha"] > 0:
                     continue
-                if abs(car["doori"] - self.meri_doori) < 60 \
+                if abs(car["doori"] - self.meri_doori) < 70 \
                         and abs(car["x"] - self.meri_x) < 35:
                     if self.boost > 0:
                         car["crash"] = True
@@ -154,9 +173,9 @@ class Race(Widget):
                     elif self.takkar_ruk == 0:
                         self.meri_speed = self.meri_speed * 0.4
                         if self.meri_x <= car["x"]:
-                            self.meri_x = max(115, self.meri_x - 35)
+                            self.meri_x = max(LANE[0], self.meri_x - 35)
                         else:
-                            self.meri_x = min(285, self.meri_x + 35)
+                            self.meri_x = min(LANE[3], self.meri_x + 35)
                         self.takkar = 60
                         self.takkar_ruk = 90
 
@@ -173,7 +192,17 @@ class Race(Widget):
 
         self.banao()
 
-    def car_banao(self, x, y, rang):
+    def car_banao(self, x, y, rang, photo=None, jali=False):
+        # Photo wali gaadi
+        if photo and photo in self.photo:
+            if jali:
+                Color(0.35, 0.35, 0.35, 1)
+            else:
+                Color(1, 1, 1, 1)
+            Rectangle(pos=(x - 25, y), size=(50, 92),
+                      texture=self.photo[photo])
+            return
+        # Photo na mile to bani hui gaadi
         Color(0, 0, 0, 1)
         Rectangle(pos=(x - 24, y + 8), size=(10, 18))
         Rectangle(pos=(x + 14, y + 8), size=(10, 18))
@@ -188,29 +217,48 @@ class Race(Widget):
         Ellipse(pos=(x - 16, y + 62), size=(10, 8))
         Ellipse(pos=(x + 6, y + 62), size=(10, 8))
 
-    def crash_car_banao(self, x, y):
-        self.car_banao(x, y, (0.25, 0.25, 0.25))
+    def crash_car_banao(self, x, y, photo=None):
+        self.car_banao(x, y, (0.25, 0.25, 0.25), photo=photo, jali=True)
         Color(1, 0.4, 0, 1)
-        Ellipse(pos=(x - 18, y + 45), size=(36, 36))
+        Ellipse(pos=(x - 18, y + 55), size=(36, 36))
         Color(1, 0.85, 0, 1)
-        Ellipse(pos=(x - 10, y + 53), size=(20, 20))
+        Ellipse(pos=(x - 10, y + 63), size=(20, 20))
         Color(0.4, 0.4, 0.4, 0.8)
-        Ellipse(pos=(x - 14, y + 82), size=(28, 28))
+        Ellipse(pos=(x - 14, y + 92), size=(28, 28))
+
+    def ped_banao(self, x, y, bada=1.0):
+        # Tana
+        Color(0.4, 0.25, 0.1, 1)
+        Rectangle(pos=(x - 3 * bada, y), size=(6 * bada, 22 * bada))
+        # Patte, teen gole upar neeche
+        Color(0.05, 0.4, 0.12, 1)
+        Ellipse(pos=(x - 20 * bada, y + 14 * bada), size=(40 * bada, 40 * bada))
+        Color(0.08, 0.5, 0.15, 1)
+        Ellipse(pos=(x - 15 * bada, y + 34 * bada), size=(30 * bada, 30 * bada))
+        Color(0.12, 0.6, 0.2, 1)
+        Ellipse(pos=(x - 9 * bada, y + 50 * bada), size=(18 * bada, 18 * bada))
+
+    def pahad_banao(self, x, y, chauda, uncha):
+        Color(0.42, 0.4, 0.48, 1)
+        Triangle(points=[x, y, x + chauda / 2, y + uncha, x + chauda, y])
+        # Barf wali choti
+        Color(1, 1, 1, 1)
+        Triangle(points=[x + chauda / 2 - 9, y + uncha - 20,
+                         x + chauda / 2, y + uncha,
+                         x + chauda / 2 + 9, y + uncha - 20])
 
     def speed_meter_banao(self):
-        cx, cy, r = 348, 62, 44
+        cx, cy, r = 364, 52, 34
         Color(0, 0, 0, 0.65)
         Ellipse(pos=(cx - r, cy - r), size=(r * 2, r * 2))
         Color(1, 1, 1, 1)
         Line(circle=(cx, cy, r), width=2)
-        # chhoti lakeerein
         for i in range(9):
             kon = math.radians(210 - i * 30)
-            Line(points=[cx + math.cos(kon) * (r - 9),
-                         cy + math.sin(kon) * (r - 9),
+            Line(points=[cx + math.cos(kon) * (r - 8),
+                         cy + math.sin(kon) * (r - 8),
                          cx + math.cos(kon) * (r - 2),
                          cy + math.sin(kon) * (r - 2)], width=2)
-        # sui, power par laal ho jayegi
         hissa = min(1, self.meri_speed / 11)
         kon = math.radians(210 - hissa * 240)
         if self.boost > 0:
@@ -218,19 +266,18 @@ class Race(Widget):
         else:
             Color(1, 0.85, 0, 1)
         Line(points=[cx, cy,
-                     cx + math.cos(kon) * (r - 12),
-                     cy + math.sin(kon) * (r - 12)], width=3)
+                     cx + math.cos(kon) * (r - 10),
+                     cy + math.sin(kon) * (r - 10)], width=3)
         Color(1, 1, 1, 1)
-        Ellipse(pos=(cx - 6, cy - 6), size=(12, 12))
+        Ellipse(pos=(cx - 5, cy - 5), size=(10, 10))
 
     def naksha_banao(self):
-        x, neeche, upar = 372, 150, 620
+        x, neeche, upar = 368, 150, 620
         Color(0, 0, 0, 0.6)
         Rectangle(pos=(x - 4, neeche - 6),
                   size=(24, upar - neeche + 12))
         Color(1, 1, 1, 1)
         Rectangle(pos=(x - 4, upar), size=(24, 5))
-        # dushman ke bindu
         for car in self.dushman:
             hissa = min(1, max(0, car["doori"] / self.ending))
             by = neeche + hissa * (upar - neeche)
@@ -239,13 +286,36 @@ class Race(Widget):
             else:
                 Color(car["rang"][0], car["rang"][1], car["rang"][2], 1)
             Ellipse(pos=(x + 2, by - 6), size=(12, 12))
-        # mera laal bindu, sabse bada
         hissa = min(1, max(0, self.meri_doori / self.ending))
         by = neeche + hissa * (upar - neeche)
         Color(1, 0, 0, 1)
         Ellipse(pos=(x, by - 8), size=(16, 16))
         Color(1, 1, 1, 1)
         Line(circle=(x + 8, by, 8), width=2)
+
+    def road_banao(self, camera):
+        # Chaar lane wali road: 60 se 340 tak
+        Color(0.25, 0.25, 0.25, 1)
+        Rectangle(pos=(60, 0), size=(280, 700))
+        # Kinare ki safed patti
+        Color(1, 1, 1, 1)
+        Rectangle(pos=(60, 0), size=(6, 700))
+        Rectangle(pos=(334, 0), size=(6, 700))
+        # Laal safed kinara, asli race track jaisa
+        for i in range(15):
+            ky = (i * 50) - (camera % 100)
+            if i % 2 == 0:
+                Color(0.85, 0.1, 0.1, 1)
+            else:
+                Color(1, 1, 1, 1)
+            Rectangle(pos=(52, ky), size=(8, 50))
+            Rectangle(pos=(340, ky), size=(8, 50))
+        # Teen lane wali patti, chaar lane ban gayi
+        Color(1, 1, 1, 1)
+        for i in range(12):
+            patti_y = (i * 80) - (camera % 80)
+            for lx in (127, 197, 267):
+                Rectangle(pos=(lx, patti_y), size=(6, 42))
 
     def banao(self):
         self.canvas.clear()
@@ -258,16 +328,17 @@ class Race(Widget):
             PushMatrix()
             Scale(sx, sy, 1)
 
+            # Ghaas
             Color(0.15, 0.55, 0.2, 1)
             Rectangle(pos=(0, 0), size=(400, 700))
 
             if self.naam_baki:
-                Color(0.25, 0.25, 0.25, 1)
-                Rectangle(pos=(95, 0), size=(210, 700))
-                Color(1, 1, 1, 1)
-                Rectangle(pos=(95, 0), size=(6, 700))
-                Rectangle(pos=(299, 0), size=(6, 700))
-                self.car_banao(200, 120, (1, 0, 0))
+                self.road_banao(0)
+                self.pahad_banao(-10, 520, 90, 130)
+                self.pahad_banao(320, 500, 90, 140)
+                self.ped_banao(28, 300, 1.1)
+                self.ped_banao(372, 260, 1.1)
+                self.car_banao(LANE[1], 120, (1, 0, 0), photo="car.png")
                 PopMatrix()
                 if self.score_label:
                     self.score_label.text = "Apna naam likho"
@@ -275,38 +346,31 @@ class Race(Widget):
                     self.speed_label.text = ""
                 return
 
-            for i in range(10):
-                duniya_y = (i * 160) - (camera % 160)
-                Color(0.45, 0.4, 0.45, 1)
-                Triangle(points=[0, duniya_y, 45, duniya_y + 90,
-                                 90, duniya_y])
-                Triangle(points=[310, duniya_y + 60, 360, duniya_y + 150,
-                                 400, duniya_y + 60])
-                Color(0.05, 0.35, 0.1, 1)
-                Ellipse(pos=(8, duniya_y + 100), size=(38, 38))
-                Ellipse(pos=(355, duniya_y + 10), size=(38, 38))
+            # Pahad peeche, dheere chalte hain isliye door lagte hain
+            pahad_camera = camera * 0.3
+            for i in range(6):
+                py = (i * 260) - (pahad_camera % 260)
+                self.pahad_banao(-25, py, 95, 150)
+                self.pahad_banao(330, py + 130, 95, 160)
 
-            Color(0.25, 0.25, 0.25, 1)
-            Rectangle(pos=(95, 0), size=(210, 700))
-            Color(1, 1, 1, 1)
-            Rectangle(pos=(95, 0), size=(6, 700))
-            Rectangle(pos=(299, 0), size=(6, 700))
+            self.road_banao(camera)
 
-            for i in range(12):
-                patti_y = (i * 80) - (camera % 80)
-                Rectangle(pos=(163, patti_y), size=(6, 42))
-                Rectangle(pos=(233, patti_y), size=(6, 42))
+            # Ped dono taraf, gaadi ki raftaar se peeche bhaagte hain
+            for i in range(8):
+                ty = (i * 110) - (camera % 110)
+                self.ped_banao(26, ty, 1.0)
+                self.ped_banao(374, ty + 55, 1.0)
 
             end_y = self.ending - camera
             if -50 < end_y < 750:
-                for i in range(7):
+                for i in range(10):
                     for j in range(2):
                         if (i + j) % 2 == 0:
                             Color(0, 0, 0, 1)
                         else:
                             Color(1, 1, 1, 1)
-                        Rectangle(pos=(95 + i * 30, end_y + j * 18),
-                                  size=(30, 18))
+                        Rectangle(pos=(60 + i * 28, end_y + j * 18),
+                                  size=(28, 18))
 
             for p in self.power:
                 if p["liya"]:
@@ -320,13 +384,14 @@ class Race(Widget):
 
             for car in self.dushman:
                 cy = car["doori"] - camera
-                if -90 < cy < 790:
+                if -110 < cy < 790:
                     if car["crash"]:
-                        self.crash_car_banao(car["x"], cy)
+                        self.crash_car_banao(car["x"], cy, photo=car["photo"])
                     else:
-                        self.car_banao(car["x"], cy, car["rang"])
+                        self.car_banao(car["x"], cy, car["rang"],
+                                       photo=car["photo"])
 
-            self.car_banao(self.meri_x, 120, (1, 0, 0))
+            self.car_banao(self.meri_x, 120, (1, 0, 0), photo="car.png")
 
             self.naksha_banao()
             self.speed_meter_banao()
@@ -371,8 +436,8 @@ class RaceApp(App):
 
         speed_label = Label(text="", font_size="16sp", bold=True,
                             color=(1, 1, 1, 1), halign="center",
-                            pos_hint={"center_x": 0.87, "y": 0.005},
-                            size_hint=(0.26, 0.05))
+                            pos_hint={"center_x": 0.91, "y": 0.005},
+                            size_hint=(0.18, 0.05))
         game.speed_label = speed_label
         layout.add_widget(speed_label)
 
