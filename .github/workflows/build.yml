@@ -24,7 +24,7 @@ jobs:
           path: |
             .buildozer
             .buildozer-home
-          key: buildozer-v7-fixed
+          key: buildozer-v8-fixed
 
       - name: APK banao
         run: |
@@ -34,12 +34,18 @@ jobs:
             echo "Purani chaabi mil gayi, wahi use hogi"
           fi
           SDKDIR=.buildozer-home/android/platform/android-sdk
-          mkdir -p "$SDKDIR/build-tools" "$SDKDIR/licenses" "$SDKDIR/tools"
-          if [ ! -e "$SDKDIR/build-tools/35.0.0/aidl" ]; then
-            BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
-            echo "Build-tools $BT rakh raha hu"
-            cp -r "$ANDROID_HOME/build-tools/$BT" "$SDKDIR/build-tools/35.0.0"
+          mkdir -p "$SDKDIR/licenses" "$SDKDIR/tools"
+          rm -rf "$SDKDIR/build-tools"
+          mkdir -p "$SDKDIR/build-tools"
+          if [ -d "$ANDROID_HOME/build-tools/34.0.0" ]; then
+            BT=34.0.0
+          elif [ -d "$ANDROID_HOME/build-tools/33.0.2" ]; then
+            BT=33.0.2
+          else
+            BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | head -1)
           fi
+          echo "Build-tools $BT rakh raha hu"
+          cp -r "$ANDROID_HOME/build-tools/$BT" "$SDKDIR/build-tools/$BT"
           if [ ! -e "$SDKDIR/tools/bin/sdkmanager" ]; then
             cp -r "$ANDROID_HOME/cmdline-tools/latest/." "$SDKDIR/tools/"
           fi
