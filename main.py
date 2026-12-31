@@ -173,8 +173,6 @@ class Race(Widget):
                 zor = 0
                 if farak > 500:
                     zor = 1.5
-                elif farak < -500:
-                    zor = -0.7
                 raftaar = car["speed"] + zor + random.uniform(-0.25, 0.25)
                 if car["dheema"] > 0:
                     raftaar *= 0.45
